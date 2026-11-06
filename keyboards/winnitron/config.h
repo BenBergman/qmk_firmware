@@ -1,0 +1,1 @@
+#define LED_HITS_TO_REMEMBER 32
