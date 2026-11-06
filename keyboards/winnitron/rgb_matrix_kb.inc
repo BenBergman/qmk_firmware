@@ -5,44 +5,47 @@
 // (note the lack of semicolon after the macro!)
 RGB_MATRIX_EFFECT(my_cool_effect)
 RGB_MATRIX_EFFECT(my_cool_effect2)
+RGB_MATRIX_EFFECT(SLOW_MULTISPLASH)
 
 // Step 2.
 // Define effects inside the `RGB_MATRIX_CUSTOM_EFFECT_IMPLS` ifdef block
 #ifdef RGB_MATRIX_CUSTOM_EFFECT_IMPLS
 
+//////////////////////////////
+
 // e.g: A simple effect, self-contained within a single method
 static bool my_cool_effect(effect_params_t* params) {
-  RGB_MATRIX_USE_LIMITS(led_min, led_max);
-  for (uint8_t i = led_min; i < led_max; i++) {
-    rgb_matrix_set_color(i, 0xff, 0x00, 0x00);
-  }
-  return rgb_matrix_check_finished_leds(led_max);
+    RGB_MATRIX_USE_LIMITS(led_min, led_max);
+
+    for (uint8_t i = led_min; i < led_max; i++) {
+        RGB_MATRIX_TEST_LED_FLAGS();
+        hsv_t hsv = rgb_matrix_config.hsv;
+        int16_t x = g_led_config.point[i].x;
+        int16_t y = g_led_config.point[i].y;
+        if (y > 5 && y < 40) {
+            if (abs(x - 21) < 7 || abs(x - 144) < 7) {
+                hsv.h = 0;
+                hsv.v = 120;
+            } else if (abs(x - 61) < 7 || abs(x - 184) < 7) {
+                hsv.h = 10;
+            } else if (abs(x - 80) < 7 || abs(x - 203) < 7) {
+                hsv.h = 32;
+            } else if (abs(x - 112) < 7) {
+                hsv.s = 0;
+            }
+        }
+        hsv.v     = scale8(hsv.v, rgb_matrix_config.hsv.v);
+        rgb_t rgb = rgb_matrix_hsv_to_rgb(hsv);
+        rgb_matrix_set_color(i, rgb.r, rgb.g, rgb.b);
+    }
+    return rgb_matrix_check_finished_leds(led_max);
 }
 
-/*
-// e.g: A more complex effect, relying on external methods and state, with
-// dedicated init and run methods
-static uint8_t some_global_state;
-static void my_cool_effect2_complex_init(effect_params_t* params) {
-  some_global_state = 1;
-}
-static bool my_cool_effect2_complex_run(effect_params_t* params) {
-  RGB_MATRIX_USE_LIMITS(led_min, led_max);
-  for (uint8_t i = led_min; i < led_max; i++) {
-    rgb_matrix_set_color(i, 0x00, some_global_state++, 0x00);
-  }
-  return rgb_matrix_check_finished_leds(led_max);
-}
-static bool my_cool_effect2(effect_params_t* params) {
-  if (params->init) my_cool_effect2_complex_init(params);
-  return my_cool_effect2_complex_run(params);
-}
-*/
+//////////////////////////////
 
 hsv_t MY_SPLASH_MATH(hsv_t hsv, int16_t dx, int16_t dy, uint8_t dist, uint16_t tick) {
     uint16_t effect = tick - dist;
     if (effect > 255) effect = 255;
-    //hsv.v = g_last_hit_tracker.count * 16;
     if (dist == 0) {
         hsv.v += 16;
     }
@@ -52,5 +55,21 @@ hsv_t MY_SPLASH_MATH(hsv_t hsv, int16_t dx, int16_t dy, uint8_t dist, uint16_t t
 static bool my_cool_effect2(effect_params_t* params) {
     return effect_runner_reactive_splash(0, params, &MY_SPLASH_MATH);
 }
+
+//////////////////////////////
+
+hsv_t SLOW_SPLASH_math(hsv_t hsv, int16_t dx, int16_t dy, uint8_t dist, uint16_t tick) {
+    uint16_t effect = tick - dist;
+    if (effect > 255) effect = 255;
+    hsv.h += effect / 8;
+    hsv.v = qadd8(hsv.v, 255 - effect);
+    return hsv;
+}
+
+bool SLOW_MULTISPLASH(effect_params_t* params) {
+    return effect_runner_reactive_splash(0, params, &SLOW_SPLASH_math);
+}
+
+//////////////////////////////
 
 #endif // RGB_MATRIX_CUSTOM_EFFECT_IMPLS
