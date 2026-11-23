@@ -3,7 +3,7 @@
 // Step 1.
 // Declare custom effects using the RGB_MATRIX_EFFECT macro
 // (note the lack of semicolon after the macro!)
-RGB_MATRIX_EFFECT(my_cool_effect)
+RGB_MATRIX_EFFECT(winnitron_og_colours)
 RGB_MATRIX_EFFECT(my_cool_effect2)
 RGB_MATRIX_EFFECT(SLOW_MULTISPLASH)
 
@@ -14,8 +14,9 @@ RGB_MATRIX_EFFECT(SLOW_MULTISPLASH)
 //////////////////////////////
 
 // e.g: A simple effect, self-contained within a single method
-static bool my_cool_effect(effect_params_t* params) {
+static bool winnitron_og_colours(effect_params_t* params) {
     RGB_MATRIX_USE_LIMITS(led_min, led_max);
+
 
     for (uint8_t i = led_min; i < led_max; i++) {
         RGB_MATRIX_TEST_LED_FLAGS();
@@ -23,16 +24,32 @@ static bool my_cool_effect(effect_params_t* params) {
         int16_t x = g_led_config.point[i].x;
         int16_t y = g_led_config.point[i].y;
         if (y > 5 && y < 40) {
+            // Buttons
             if (abs(x - 21) < 7 || abs(x - 144) < 7) {
+                // Joystick
                 hsv.h = 0;
                 hsv.v = 120;
             } else if (abs(x - 61) < 7 || abs(x - 184) < 7) {
+                // B1
                 hsv.h = 10;
             } else if (abs(x - 80) < 7 || abs(x - 203) < 7) {
+                // B2
                 hsv.h = 32;
             } else if (abs(x - 112) < 7) {
+                // Back
                 hsv.s = 0;
             }
+        } else if (y < 60) {
+            // WINNITRON text
+            hsv.h = 25;
+            hsv.s = 170;
+            hsv.v = 255;
+        } else {
+            // Floor grid
+            int16_t dx   = g_led_config.point[i].x - k_rgb_matrix_center.x;
+            int16_t dy   = g_led_config.point[i].y - k_rgb_matrix_center.y;
+            uint8_t dist = sqrt16(dx * dx + dy * dy);
+            hsv.h = 12 - dist / 10.0;
         }
         hsv.v     = scale8(hsv.v, rgb_matrix_config.hsv.v);
         rgb_t rgb = rgb_matrix_hsv_to_rgb(hsv);
