@@ -88,18 +88,14 @@
         "animations": {
             "cycle_left_right": true,
             "cycle_out_in": true,
-            "typing_heatmap": true,
-            "solid_reactive": true,
-            "solid_reactive_multiwide": true,
-            "multisplash": true,
-            "solid_multisplash": true
+            "solid_reactive_multiwide": true
         },
         "default": {
             "on": true,
-            "animation": "cycle_left_right",
+            "animation": "cycle_out_in",
             "hue": 125,
             "sat": 255,
-            "val": 200,
+            "val": 255,
             "speed": 40
         },
         "layout": [
